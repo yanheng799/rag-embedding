@@ -1,0 +1,29 @@
+[project]
+name = "rag-embedding"
+version = "1.0.0"
+description = "BGE Large ZH v1.5 embedding service"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.2",
+    "sentence-transformers==4.1.0",
+    "pydantic==2.11.4",
+    "onnxruntime>=1.18.0",
+]
+
+[project.scripts]
+serve = "app.main:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
+
+[tool.pip]
+index-url = "https://mirrors.aliyun.com/pypi/simple/"
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
