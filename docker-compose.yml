@@ -1,0 +1,18 @@
+services:
+  rag-embedding:
+    build: .
+    image: rag-embedding:latest
+    container_name: rag-embedding
+    ports:
+      - "8001:8001"
+    volumes:
+      # 模型文件不打包进镜像，通过只读卷挂载到容器内的 /models
+      - ./bge-large-zh-v1.5:/models/bge-large-zh-v1.5:ro
+      - ./bge-reranker-large:/models/bge-reranker-large:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

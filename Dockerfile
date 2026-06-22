@@ -6,8 +6,10 @@ COPY pyproject.toml .
 COPY src/ src/
 RUN pip install --no-cache-dir .
 
-COPY bge-large-zh-v1.5/ bge-large-zh-v1.5/
-COPY bge-reranker-large/ bge-reranker-large/
+# 模型文件不打包进镜像，启动时通过卷挂载到 /models
+ENV EMBEDDING_MODEL_PATH=/models/bge-large-zh-v1.5
+ENV RERANKER_MODEL_PATH=/models/bge-reranker-large
+VOLUME ["/models"]
 
 EXPOSE 8001
 

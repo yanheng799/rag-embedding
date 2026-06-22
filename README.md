@@ -190,12 +190,41 @@ Content-Type: application/json
 
 ## Docker 部署
 
+模型文件不打包进镜像，启动时通过卷挂载到容器内的 `/models` 目录。
+
 ```bash
-# 构建镜像
+# 构建镜像（镜像不含模型文件，体积小、可跨机器复用）
 docker build -t rag-embedding .
 
-# 运行容器
-docker run -p 8001:8001 rag-embedding
+# 运行容器，将宿主机模型目录挂载到 /models
+docker run -p 8001:8001 \
+  -v "$(pwd)/bge-large-zh-v1.5:/models/bge-large-zh-v1.5" \
+  -v "$(pwd)/bge-reranker-large:/models/bge-reranker-large" \
+  rag-embedding
+```
+
+镜像内通过环境变量定位模型路径，默认值如下（如需自定义可覆盖）：
+
+| 环境变量 | 默认值 | 说明 |
+|----------|--------|------|
+| `EMBEDDING_MODEL_PATH` | `/models/bge-large-zh-v1.5` | 嵌入模型目录 |
+| `RERANKER_MODEL_PATH` | `/models/bge-reranker-large` | 重排序模型目录（含 `onnx/` 子目录） |
+
+> 未设置环境变量时，代码会向上递归查找同名模型目录，因此本地直接 `python` 启动仍兼容（模型放在项目根目录即可）。
+
+### 使用 docker compose（推荐）
+
+仓库根目录提供 `docker-compose.yml`，已配置好端口、模型卷挂载与健康检查，直接启动：
+
+```bash
+# 构建并后台启动
+docker compose up -d --build
+
+# 查看日志
+docker compose logs -f
+
+# 停止并移除容器
+docker compose down
 ```
 
 ## 项目结构
@@ -209,6 +238,7 @@ docker run -p 8001:8001 rag-embedding
 ├── bge-large-zh-v1.5/   # BGE 嵌入模型文件（需下载，gitignore）
 ├── bge-reranker-large/  # BGE 重排序模型文件（需下载，gitignore）
 ├── Dockerfile
+├── docker-compose.yml
 ├── pyproject.toml
 └── .gitignore
 ```

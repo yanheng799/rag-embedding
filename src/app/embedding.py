@@ -1,13 +1,17 @@
 import logging
+import os
 from functools import lru_cache
+from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
 
 logger = logging.getLogger(__name__)
 
-from pathlib import Path
 
 def _find_model_path() -> str:
+    env_path = os.environ.get("EMBEDDING_MODEL_PATH")
+    if env_path:
+        return env_path
     current = Path(__file__).resolve().parent
     for _ in range(10):
         candidate = current / "bge-large-zh-v1.5"

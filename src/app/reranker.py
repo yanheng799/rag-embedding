@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,9 @@ logger = logging.getLogger(__name__)
 
 
 def _find_model_path() -> Path:
+    env_path = os.environ.get("RERANKER_MODEL_PATH")
+    if env_path:
+        return Path(env_path)
     current = Path(__file__).resolve().parent
     for _ in range(10):
         candidate = current / "bge-reranker-large"
